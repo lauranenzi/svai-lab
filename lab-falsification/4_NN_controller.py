@@ -71,14 +71,17 @@ for i in range(K):
     lead_v_target = lead_speed_profile.step(dt)
     lead_th, lead_br = lead_driver.step(dt, lead_v_current, lead_v_target)
     lead_x_current, lead_v_current, _ = lead_car.step(lead_th, lead_br)
-    if ego_v_current - lead_v_current > 0.0 and lead_x_current - ego_x_current > 0:
-        ttc = (lead_x_current - ego_x_current) / max(ego_v_current - lead_v_current, 1e-3)  # avoid division by zero
+    gap = lead_x_current - ego_x_current
+    if ego_v_current - lead_v_current > 0.0:
+        ttc = min(10, gap / max(ego_v_current - lead_v_current, 1e-3))  # avoid division by zero; capped as in training
     else:
         ttc = 10
-
-    thbr = model_acc(
-        torch.Tensor([ego_v_current, lead_v_current, ego_x_current, lead_x_current, ttc])).detach().numpy()
     d_des = 5 + 1.8 * max(ego_v_current, 0.0)
+
+    # same inputs, in the same order, as in 3_train_NN_controller.py:
+    # actual distance, desired distance, ego speed, lead speed, time to collision
+    thbr = model_acc(
+        torch.Tensor([gap, d_des, ego_v_current, lead_v_current, ttc])).detach().numpy()
 
     ego_x_current, ego_v_current, _ = ego_car.step(thbr[0], thbr[1])
     v_lead.append(lead_v_current)
