@@ -1,0 +1,6 @@
+# Tested with Python 3.12: psy-taliro 1.0.0 (with rtamt 0.4), torch 2, numpy 1.26 (psy-taliro 1.0.0 needs numpy < 2), matplotlib 3.
+# psy-taliro must be 1.0.0: versions 2.x and 3.x changed the API used by the scripts.
+psy-taliro==1.0.0
+torch
+numpy
+matplotlib
